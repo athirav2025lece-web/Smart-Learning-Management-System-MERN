@@ -1,0 +1,42 @@
+
+.custom-button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.custom-button.primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.custom-button.primary:hover {
+  background: #4338ca;
+}
+
+.custom-button.secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.custom-button.secondary:hover {
+  background: #cbd5e1;
+}
+
+.custom-button.danger {
+  background: #dc2626;
+  color: white;
+}
+
+.custom-button.danger:hover {
+  background: #b91c1c;
+}
+
+.custom-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

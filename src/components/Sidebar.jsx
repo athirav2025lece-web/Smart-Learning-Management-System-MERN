@@ -1,81 +1,96 @@
-
-import React from "react";
-import { NavLink } from "react-router-dom";
-
+import React from 'react'
+import './Sidebar.css'
+import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   BookOpen,
   ClipboardList,
-  Calendar,
-  ChartBar,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
   Settings,
-} from "lucide-react";
+  GraduationCap
+} from 'lucide-react'
 
-function Sidebar() {
+const Sidebar = () => {
+
   const menuItems = [
-    { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { name: "My Courses", path: "/courses", icon: BookOpen },
-    { name: "Assignments", path: "/assignments", icon: ClipboardList },
-    { name: "Schedule", path: "/schedule", icon: Calendar },
-    { name: "Progress", path: "/progress", icon: ChartBar },
-    { name: "Settings", path: "/settings", icon: Settings },
-  ];
+    {
+      name: 'Dashboard',
+      path: '/dashboard',
+      icon: LayoutDashboard
+    },
+    {
+      name: 'My Courses',
+      path: '/courses',
+      icon: BookOpen
+    },
+    {
+      name: 'Assignments',
+      path: '/assignments',
+      icon: ClipboardList
+    },
+    {
+      name: 'Schedule',
+      path: '/schedule',
+      icon: CalendarDays
+    },
+    {
+      name: 'Progress',
+      path: '/progress',
+      icon: ChartNoAxesColumnIncreasing
+    },
+    {
+      name: 'Settings',
+      path: '/settings',
+      icon: Settings
+    }
+  ]
 
   return (
-    <aside
-      className="sidebar"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        width: "250px",
-        minWidth: "250px",
-        background: "white",
-        padding: "30px 18px",
-        minHeight: "calc(100vh - 75px)",
-        borderRight: "1px solid #e5e7eb",
-      }}
-    >
-      <h3 style={{ marginBottom: "25px", color: "#94a3b8" }}>
-        LEARNING MENU
-      </h3>
+    <aside className="sidebar">
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          width: "100%",
-        }}
-      >
+      {/* Sidebar Heading */}
+      <div className="sidebar-heading">
+        <GraduationCap size={20} />
+        <span>LEARNING MENU</span>
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="sidebar-menu">
+
         {menuItems.map((item) => {
-          const Icon = item.icon;
+          const Icon = item.icon
 
           return (
             <NavLink
-              key={item.name}
+              key={item.path}
               to={item.path}
-              style={({ isActive }) => ({
-                display: "flex",
-                alignItems: "center",
-                gap: "13px",
-                width: "100%",
-                padding: "14px 15px",
-                borderRadius: "9px",
-                textDecoration: "none",
-                fontSize: "15px",
-                color: isActive ? "white" : "#64748b",
-                background: isActive ? "#4f46e5" : "white",
-              })}
+              className={({ isActive }) =>
+                isActive ? 'sidebar-link active' : 'sidebar-link'
+              }
             >
               <Icon size={20} />
               <span>{item.name}</span>
             </NavLink>
-          );
+          )
         })}
+
+      </nav>
+
+      {/* Sidebar Footer */}
+      <div className="sidebar-footer">
+        <div className="sidebar-footer-icon">
+          <GraduationCap size={22} />
+        </div>
+
+        <div>
+          <h4>SmartLearning</h4>
+          <p>Learn • Grow • Succeed</p>
+        </div>
       </div>
+
     </aside>
-  );
+  )
 }
 
-export default Sidebar;
+export default Sidebar

@@ -1,142 +1,268 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { z } from "zod";
+
 import {
   GraduationCap,
   User,
   Mail,
   Lock,
   Eye,
-  EyeOff
+  EyeOff,
 } from "lucide-react";
 
-function Signup() {
+import "./Signup.css";
+
+const signupSchema = z.object({
+  name: z.string().min(3, "Name must contain at least 3 characters"),
+  email: z.string().email("Enter a valid email address"),
+  password: z.string().min(6, "Password must contain at least 6 characters"),
+  confirmPassword: z.string(),
+}).refine(
+  (data) => data.password === data.confirmPassword,
+  {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  }
+);
+
+const Signup = () => {
   const navigate = useNavigate();
 
-  const [name, setName] = useState("Athira");
-  const [email, setEmail] = useState("athira@gmail.com");
-  const [password, setPassword] = useState("321");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [user, setUser] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
+  const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const handleSignup = (e) => {
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setUser((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!name || !email || !password || !confirmPassword) {
-      setError("Please fill in all fields.");
+    const result = signupSchema.safeParse(user);
+
+    if (!result.success) {
+      const newErrors = {};
+
+      result.error.issues.forEach((issue) => {
+        newErrors[issue.path[0]] = issue.message;
+      });
+
+      setErrors(newErrors);
       return;
     }
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    setErrors({});
 
-    if (password.length < 6) {
-      setError("Password must contain at least 6 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
-    setError("");
-
-    alert("Signup successful! Please login.");
+    // Temporary frontend-only signup.
+    // Later we will save the student in MongoDB.
     navigate("/login");
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="signup-container">
 
-        <div className="auth-logo">
-          <GraduationCap size={42} />
+      {/* Left Section */}
+      <div className="signup-left">
+
+        <div className="signup-brand">
+          <div className="signup-logo">
+            <GraduationCap size={30} />
+          </div>
+
+          <h2>SmartLearning</h2>
         </div>
 
-        <h1>Create Account</h1>
-        <p className="auth-subtitle">
-          Join SmartLearing and start learning today.
-        </p>
+        <div className="signup-content">
+          <h1>Start Learning Today!</h1>
 
-        <form onSubmit={handleSignup}>
+          <p>
+            Create your account and explore a smarter
+            way to manage your learning journey.
+          </p>
 
-          <label>Student Name</label>
+          <div className="signup-features">
+            <div>✓ Access your learning dashboard</div>
+            <div>✓ Organize your courses</div>
+            <div>✓ Track your academic progress</div>
+          </div>
+        </div>
 
-          <div className="auth-input">
-            <User size={19} />
-            <input
-              type="text"
-              placeholder="Enter your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+        <div className="signup-footer">
+          © 2026 SmartLearning. All rights reserved.
+        </div>
+
+      </div>
+
+      {/* Right Section */}
+      <div className="signup-right">
+
+        <div className="signup-card">
+
+          <div className="signup-heading">
+            <h1>Create Account</h1>
+            <p>Register to start your learning journey</p>
           </div>
 
-          <label>Email Address</label>
+          <form onSubmit={handleSubmit}>
 
-          <div className="auth-input">
-            <Mail size={19} />
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
+            {/* Name */}
+            <div className="signup-form-group">
+              <label>Full Name</label>
 
-          <label>Password</label>
+              <div className="signup-input-box">
+                <User size={19} />
 
-          <div className="auth-input">
-            <Lock size={19} />
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Create password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Enter your full name"
+                  value={user.name}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {errors.name && (
+                <span className="signup-error">
+                  {errors.name}
+                </span>
+              )}
+            </div>
+
+            {/* Email */}
+            <div className="signup-form-group">
+              <label>Email Address</label>
+
+              <div className="signup-input-box">
+                <Mail size={19} />
+
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                  value={user.email}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {errors.email && (
+                <span className="signup-error">
+                  {errors.email}
+                </span>
+              )}
+            </div>
+
+            {/* Password */}
+            <div className="signup-form-group">
+              <label>Password</label>
+
+              <div className="signup-input-box">
+                <Lock size={19} />
+
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Create password"
+                  value={user.password}
+                  onChange={handleChange}
+                />
+
+                <button
+                  type="button"
+                  className="signup-password-toggle"
+                  onClick={() =>
+                    setShowPassword(!showPassword)
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
+                </button>
+              </div>
+
+              {errors.password && (
+                <span className="signup-error">
+                  {errors.password}
+                </span>
+              )}
+            </div>
+
+            {/* Confirm Password */}
+            <div className="signup-form-group">
+              <label>Confirm Password</label>
+
+              <div className="signup-input-box">
+                <Lock size={19} />
+
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  name="confirmPassword"
+                  placeholder="Confirm your password"
+                  value={user.confirmPassword}
+                  onChange={handleChange}
+                />
+
+                <button
+                  type="button"
+                  className="signup-password-toggle"
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
+                </button>
+              </div>
+
+              {errors.confirmPassword && (
+                <span className="signup-error">
+                  {errors.confirmPassword}
+                </span>
+              )}
+            </div>
 
             <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setShowPassword(!showPassword)}
+              type="submit"
+              className="signup-button"
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              Create Account
             </button>
+
+          </form>
+
+          <div className="signup-login">
+            Already have an account?
+            <Link to="/login"> Sign In</Link>
           </div>
 
-          <label>Confirm Password</label>
-
-          <div className="auth-input">
-            <Lock size={19} />
-            <input
-              type="password"
-              placeholder="Confirm your password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
-
-          {error && <p className="auth-error">{error}</p>}
-
-          <button type="submit" className="auth-button">
-            Create Account
-          </button>
-
-        </form>
-
-        <p className="auth-footer">
-          Already have an account?
-          <Link to="/login"> Login</Link>
-        </p>
-
+        </div>
       </div>
     </div>
   );
-}
+};
 
 export default Signup;

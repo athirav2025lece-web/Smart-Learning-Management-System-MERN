@@ -1,16 +1,24 @@
 
 import React from "react";
+import "./Button.css";
 
-function Button({ children, onClick, type = "button", className = "" }) {
-    return (
-        <button
-            type={type}
-            onClick={onClick}
-            className={`custom-button ${className}`}
-        >
-            {children}
-        </button>
-    );
-}
+const Button = ({
+  children,
+  type = "button",
+  variant = "primary",
+  onClick,
+  disabled = false
+}) => {
+  return (
+    <button
+      type={type}
+      className={`custom-button ${variant}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+};
 
 export default Button;

@@ -1,10 +1,10 @@
 
 export const validateLogin = (email, password) => {
     if (!email || !password) {
-        return "Please enter email and password";
+        return "Please enter email and password❗";
     }
 
-    return "Login details entered successfully";
+    return "Login details entered successfully✅";
 };
 
 export const validateSignup = (name, email, password, confirmPassword) => {
@@ -13,8 +13,8 @@ export const validateSignup = (name, email, password, confirmPassword) => {
     }
 
     if (password !== confirmPassword) {
-        return "Passwords do not match";
+        return "Passwords do not match❌";
     }
 
-    return "Signup details entered successfully";
+    return "Signup details entered successfully👍";
 };

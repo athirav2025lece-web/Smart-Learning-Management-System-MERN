@@ -1,6 +1,14 @@
 
 import React, { useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  Outlet
+} from "react-router-dom";
+
+import Login from "./Auth/Login";
+import Signup from "./Auth/Signup";
 
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
@@ -12,52 +20,97 @@ import Schedule from "./pages/Schedule";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
 
-import Login from "./Auth/Login";
-import Signup from "./Auth/Signup";
+import { courses } from "./Hooks/Courses";
+import { assignments } from "./Hooks/Assignments";
 
 import "./App.css";
 
-function App() {
-    const [studentName] = useState("Athira");
-    const [searchQuery, setSearchQuery] = useState("");
+// Main Layout
+const Layout = () => {
+  const [searchQuery, setSearchQuery] = useState("");
 
-    return (
-        <div className="app">
-            <Navbar
-                studentName={studentName}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-            />
+  const searchResults = [
+    ...courses
+      .filter((course) =>
+        `${course.name} ${course.teacher}`
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
+      )
+      .map((course) => ({
+        title: course.name,
+        subtitle: `Instructor: ${course.teacher}`,
+        path: "/courses"
+      })),
 
-            <div className="main-layout">
-                <Sidebar />
+    ...assignments
+      .filter((assignment) =>
+        `${assignment.title} ${assignment.subject}`
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
+      )
+      .map((assignment) => ({
+        title: assignment.title,
+        subtitle: assignment.subject,
+        path: "/assignments"
+      }))
+  ];
 
-                <main className="main-content">
-                    <Routes>
+  return (
+    <div className="app-layout">
 
-    <Route path="/" element={<Navigate to="/login" replace />} />
+      <Navbar
+        studentName="Athira"
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchResults={searchQuery.trim() ? searchResults : []}
+      />
 
-    <Route path="/login" element={<Login />} />
+      <div className="main-layout">
+        <Sidebar />
 
-    <Route path="/signup" element={<Signup />} />
+        <main className="page-content">
+          <Outlet />
+        </main>
+      </div>
 
-    <Route path="/dashboard" element={<Dashboard />} />
+    </div>
+  );
+};
 
-    <Route path="/courses" element={<Courses />} />
+// Application Routes
+const App = () => {
+  return (
+    <Routes>
 
-    <Route path="/assignments" element={<Assignments />} />
+      {/* Login and Signup */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
-    <Route path="/schedule" element={<Schedule />} />
+      <Route path="/login" element={<Login />} />
 
-    <Route path="/progress" element={<Progress />} />
+      <Route path="/signup" element={<Signup />} />
 
-    <Route path="/settings" element={<Settings />} />
+      {/* Dashboard Layout */}
+      <Route element={<Layout />}>
 
-</Routes>
-                </main>
-            </div>
-        </div>
-    );
-}
+        <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route path="/courses" element={<Courses />} />
+
+        <Route path="/assignments" element={<Assignments />} />
+
+        <Route path="/schedule" element={<Schedule />} />
+
+        <Route path="/progress" element={<Progress />} />
+
+        <Route path="/settings" element={<Settings />} />
+
+      </Route>
+
+      {/* Invalid URL */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+
+    </Routes>
+  );
+};
 
 export default App;

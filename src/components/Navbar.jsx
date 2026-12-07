@@ -1,82 +1,89 @@
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import {
-  Bell,
-  Search,
   GraduationCap,
+  Search,
+  Bell,
+  User
 } from "lucide-react";
 
-function Navbar({
-  studentName = "Student",
+import "./Navbar.css";
+
+const Navbar = ({
+  studentName = "Athira",
   searchQuery = "",
-  onSearchChange = () => {},
-  searchResults = [],
-}) {
+  onSearchChange,
+  searchResults = []
+}) => {
   const navigate = useNavigate();
 
   return (
     <nav className="navbar">
+      <Link to="/dashboard" className="navbar-brand">
+        <div className="navbar-logo">
+          <GraduationCap size={25} />
+        </div>
+        <span>SmartLearning</span>
+      </Link>
 
-      <div className="logo">
-        <GraduationCap size={30} />
-        <h2>SmartLearing</h2>
-      </div>
-
-      <div className="search-container">
-        <div className="search-box">
-          <Search size={20} />
-
+      <div className="navbar-search-container">
+        <div className="navbar-search">
+          <Search size={19} />
           <input
             type="text"
             placeholder="Search courses, assignments..."
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange?.(e.target.value)}
           />
         </div>
 
-        {searchQuery.trim() !== "" && (
-          <div className="search-results">
-
+        {searchQuery.trim() && (
+          <div className="navbar-search-results">
             {searchResults.length > 0 ? (
-              searchResults.map((item) => (
-                <div
-                  key={item.id}
-                  className="search-result-item"
+              searchResults.map((result, index) => (
+                <button
+                  key={`${result.path}-${result.title}-${index}`}
+                  className="navbar-search-result"
                   onClick={() => {
-                    navigate(item.path);
-                    onSearchChange("");
+                    navigate(result.path);
+                    onSearchChange?.("");
                   }}
                 >
-                  <div>
-                    <strong>{item.title}</strong>
-                    <span>{item.type}</span>
-                  </div>
-                </div>
+                  <strong>{result.title}</strong>
+                  <span>{result.subtitle}</span>
+                </button>
               ))
             ) : (
-              <p className="no-results">
-                No matching courses or assignments found.
-              </p>
+              <p className="no-search-results">No results found</p>
             )}
-
           </div>
         )}
       </div>
 
-      <div className="profile">
-        <Bell size={22} />
+      <div className="navbar-actions">
+        <button
+          className="navbar-notification"
+          type="button"
+          aria-label="Notifications"
+        >
+          <Bell size={21} />
+          <span className="notification-dot"></span>
+        </button>
 
-        <div className="avatar">
-          {studentName.charAt(0).toUpperCase()}
+        <div className="navbar-profile">
+          <div className="navbar-avatar">
+            <User size={19} />
+          </div>
+
+          <div className="navbar-user-info">
+            <strong>{studentName}</strong>
+            <span>Student</span>
+          </div>
         </div>
-
-        <span>{studentName}</span>
       </div>
-
     </nav>
   );
-}
+};
 
 export default Navbar;
