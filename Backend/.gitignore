@@ -1,0 +1,16 @@
+
+node_modules/
+Frontend/node_modules/
+Backend/node_modules/
+
+.env
+.env.*
+!.env.example
+
+Frontend/dist/
+Backend/dist/
+
+*.log
+
+Backend/uploads/*
+!Backend/uploads/.gitkeep
